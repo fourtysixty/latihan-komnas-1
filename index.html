@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Ujian Online - Komputer & Masyarakat</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for beautiful icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        jakarta: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .font-header {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        /* Custom scrollbar for beautiful UX */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="bg-white border-b border-slate-100 sticky top-0 z-40 shadow-sm transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-gradient-to-tr from-indigo-600 to-blue-500 p-2.5 rounded-xl shadow-md text-white">
+                    <i class="fa-solid fa-graduation-cap text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-header font-extrabold text-lg text-slate-900 tracking-tight leading-none">EduTest</h1>
+                    <span class="text-xs text-slate-500 font-medium">Sistem Ujian Online Terintegrasi</span>
+                </div>
+            </div>
+            
+            <!-- Student Profile Badge (Hidden at login state) -->
+            <div id="student-profile-badge" class="hidden flex items-center space-x-3 bg-slate-50 p-1.5 pr-4 rounded-full border border-slate-100">
+                <div class="bg-indigo-100 text-indigo-700 font-bold h-8 w-8 rounded-full flex items-center justify-center text-sm font-header" id="profile-avatar">
+                    M
+                </div>
+                <div class="text-left hidden sm:block">
+                    <p class="text-xs font-semibold text-slate-900 leading-tight" id="profile-name">Mahasiswa</p>
+                    <p class="text-[10px] text-slate-500 font-medium" id="profile-nim-class">NIM. 000000 | Kelas</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN APP WRAPPER -->
+    <main class="flex-grow flex flex-col" id="app-container">
+
+        <!-- LOGIN SCREEN -->
+        <section id="login-view" class="flex-grow flex items-center justify-center p-4 py-12 md:py-20 bg-gradient-to-b from-indigo-50/30 to-slate-50">
+            <div class="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden transform transition-all duration-300">
+                <div class="bg-gradient-to-r from-indigo-600 to-blue-600 p-8 text-white text-center relative overflow-hidden">
+                    <!-- Deco Circles -->
+                    <div class="absolute -right-10 -top-10 w-32 h-32 rounded-full bg-white/10 blur-xl"></div>
+                    <div class="absolute -left-10 -bottom-10 w-32 h-32 rounded-full bg-indigo-500/20 blur-xl"></div>
+                    
+                    <i class="fa-solid fa-laptop-code text-4xl mb-3"></i>
+                    <h2 class="font-header font-bold text-2xl">Ujian Akhir Semester</h2>
+                    <p class="text-indigo-100 text-sm mt-1">Mata Kuliah: Komputer dan Masyarakat</p>
+                </div>
+
+                <div class="p-8">
+                    <!-- Error Notification Box -->
+                    <div id="login-error" class="hidden mb-6 p-4 bg-red-50 border-l-4 border-red-500 rounded-r-lg text-sm text-red-700 flex items-start space-x-2">
+                        <i class="fa-solid fa-circle-exclamation mt-0.5"></i>
+                        <span>Mohon lengkapi seluruh formulir pendaftaran ujian dengan benar.</span>
+                    </div>
+
+                    <form id="login-form" onsubmit="handleLogin(event)" class="space-y-5">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Nama Lengkap</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                                    <i class="fa-regular fa-user"></i>
+                                </span>
+                                <input type="text" id="input-nama" required placeholder="Masukkan Nama Lengkap Anda" 
+                                    class="w-full pl-10 pr-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm placeholder-slate-400 font-medium">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">NIM (Nomor Induk Mahasiswa)</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                                    <i class="fa-regular fa-id-card"></i>
+                                </span>
+                                <input type="text" id="input-nim" required placeholder="Contoh: 2201092031" 
+                                    class="w-full pl-10 pr-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm placeholder-slate-400 font-medium">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Kelas</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                                    <i class="fa-solid fa-users"></i>
+                                </span>
+                                <input type="text" id="input-kelas" required placeholder="Contoh: IF-4A / TI-2B" 
+                                    class="w-full pl-10 pr-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm placeholder-slate-400 font-medium">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full py-3.5 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-semibold rounded-xl shadow-lg shadow-indigo-200 hover:shadow-indigo-300 transition-all flex items-center justify-center space-x-2 mt-4 text-sm font-header">
+                            <span>Masuk ke Ruang Ujian</span>
+                            <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- INSTRUCTIONS SCREEN -->
+        <section id="instruction-view" class="hidden flex-grow flex items-center justify-center p-4 py-10 bg-slate-50">
+            <div class="w-full max-w-2xl bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
+                <div class="p-6 sm:p-8 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white flex items-center space-x-4">
+                    <div class="p-3 bg-amber-100 text-amber-700 rounded-xl">
+                        <i class="fa-solid fa-clipboard-list text-2xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-header font-bold text-xl text-slate-900">Petunjuk & Tata Tertib Ujian</h2>
+                        <p class="text-xs text-slate-500">Mohon baca instruksi sebelum memulai ujian komputer dan masyarakat.</p>
+                    </div>
+                </div>
+
+                <div class="p-6 sm:p-8 space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="p-4 bg-indigo-50/50 rounded-xl border border-indigo-100/50 text-center">
+                            <span class="text-xs font-semibold text-indigo-600 block mb-1">JUMLAH SOAL</span>
+                            <span class="font-header font-bold text-lg text-slate-800">50 Butir PG</span>
+                        </div>
+                        <div class="p-4 bg-indigo-50/50 rounded-xl border border-indigo-100/50 text-center">
+                            <span class="text-xs font-semibold text-indigo-600 block mb-1">DURASI WAKTU</span>
+                            <span class="font-header font-bold text-lg text-slate-800">60 Menit</span>
+                        </div>
+                        <div class="p-4 bg-indigo-50/50 rounded-xl border border-indigo-100/50 text-center">
+                            <span class="text-xs font-semibold text-indigo-600 block mb-1">AMBANG BATAS</span>
+                            <span class="font-header font-bold text-lg text-slate-800">70 / KKM</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3.5 text-sm text-slate-600 leading-relaxed">
+                        <div class="flex items-start space-x-3">
+                            <span class="flex items-center justify-center bg-emerald-100 text-emerald-700 rounded-full h-5 w-5 text-xs font-bold mt-0.5 shrink-0">1</span>
+                            <p>Ujian ini bertipe **Pilihan Ganda (A, B, C, D)** dengan 50 pertanyaan seputar relasi teknologi, etika, hukum siber, dan interaksi masyarakat.</p>
+                        </div>
+                        <div class="flex items-start space-x-3">
+                            <span class="flex items-center justify-center bg-emerald-100 text-emerald-700 rounded-full h-5 w-5 text-xs font-bold mt-0.5 shrink-0">2</span>
+                            <p>Waktu akan mulai dihitung mundur sejak Anda menekan tombol **Mulai Ujian**. Waktu tidak dapat dihentikan sementara (*pause*).</p>
+                        </div>
+                        <div class="flex items-start space-x-3">
+                            <span class="flex items-center justify-center bg-emerald-100 text-emerald-700 rounded-full h-5 w-5 text-xs font-bold mt-0.5 shrink-0">3</span>
+                            <p>Anda dapat menandai soal yang diragukan dengan fitur **Ragu-Ragu**, yang akan ditandai dengan warna kuning pada papan navigasi soal.</p>
+                        </div>
+                        <div class="flex items-start space-x-3">
+                            <span class="flex items-center justify-center bg-emerald-100 text-emerald-700 rounded-full h-5 w-5 text-xs font-bold mt-0.5 shrink-0">4</span>
+                            <p>Ketika waktu habis, sistem otomatis menutup ujian dan mengunci jawaban Anda secara permanen untuk dinilai langsung.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl text-xs text-amber-800">
+                        <p class="font-bold flex items-center space-x-2 mb-1">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <span>Peringatan Penting!</span>
+                        </p>
+                        <p>Dilarang keras menyalin soal, membuka tab baru browser lain, atau mencari jawaban dengan AI eksternal selama proses ujian berlangsung demi menjaga integritas akademik.</p>
+                    </div>
+
+                    <div class="flex space-x-4 pt-4 border-t border-slate-100">
+                        <button onclick="logoutToLogin()" class="px-5 py-3 text-sm font-semibold text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-all">
+                            Kembali
+                        </button>
+                        <button onclick="startExam()" class="flex-grow py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-lg shadow-indigo-200 transition-all flex items-center justify-center space-x-2 text-sm font-header">
+                            <span>Mulai Pengerjaan Ujian</span>
+                            <i class="fa-solid fa-play"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- EXAM PORTAL SCREEN -->
+        <section id="exam-view" class="hidden flex-grow flex flex-col lg:flex-row bg-slate-50">
+            <!-- Left Panel: Main Question Board -->
+            <div class="flex-grow flex flex-col p-4 sm:p-6 lg:p-8 lg:max-w-[70%] xl:max-w-[75%]">
+                
+                <!-- Status Bar: Progress, Timer & Action Row -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="bg-indigo-50 px-3 py-1.5 rounded-lg text-indigo-700 font-bold text-sm" id="question-index-badge">
+                            Soal 1 dari 50
+                        </div>
+                        <div class="h-2 w-28 sm:w-48 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="bg-indigo-600 h-full transition-all duration-300" id="exam-progress-bar" style="width: 2%;"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Timer Widget -->
+                    <div class="flex items-center space-x-2 bg-emerald-50 text-emerald-700 px-4 py-2 rounded-xl border border-emerald-100 font-header font-bold text-base shadow-sm self-end sm:self-auto transition-colors duration-300" id="timer-box">
+                        <i class="fa-regular fa-clock text-lg animate-pulse"></i>
+                        <span id="timer-text">00:00:00</span>
+                    </div>
+                </div>
+
+                <!-- Active Question Canvas -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 sm:p-8 flex-grow flex flex-col justify-between">
+                    <div>
+                        <!-- Question Text -->
+                        <h3 class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed mb-6" id="exam-question-text">
+                            Sedang memuat pertanyaan...
+                        </h3>
+
+                        <!-- Multi-choice Options Container -->
+                        <div class="space-y-3.5" id="options-container">
+                            <!-- Programmatically populated -->
+                        </div>
+                    </div>
+
+                    <!-- Lower Control Buttons -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-8 mt-8 border-t border-slate-100">
+                        <div class="flex items-center space-x-3">
+                            <button onclick="prevQuestion()" id="btn-prev" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition-all flex items-center space-x-2">
+                                <i class="fa-solid fa-chevron-left"></i>
+                                <span>Sebelumnya</span>
+                            </button>
+                            <button onclick="nextQuestion()" id="btn-next" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl text-sm transition-all flex items-center space-x-2">
+                                <span>Selanjutnya</span>
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </button>
+                        </div>
+
+                        <!-- Flag "Ragu-ragu" Checkbox-button -->
+                        <button onclick="toggleRaguRagu()" id="btn-ragu" class="px-5 py-2.5 border border-amber-200 hover:bg-amber-50 text-amber-700 font-semibold rounded-xl text-sm transition-all flex items-center space-x-2">
+                            <i class="fa-regular fa-flag"></i>
+                            <span id="ragu-text">Ragu-Ragu</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Questions Navigation Sidebar -->
+            <aside class="w-full lg:w-[30%] xl:w-[25%] p-4 lg:p-8 lg:pl-0 border-t lg:border-t-0 lg:border-l border-slate-200/60 bg-white lg:bg-transparent">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 sticky top-24">
+                    <h4 class="font-header font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center justify-between">
+                        <span>Navigasi Soal</span>
+                        <span class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded" id="completion-ratio">0/50</span>
+                    </h4>
+
+                    <!-- Question Grid -->
+                    <div class="grid grid-cols-5 sm:grid-cols-10 lg:grid-cols-5 gap-2 max-h-72 lg:max-h-[380px] overflow-y-auto pr-1" id="nav-question-grid">
+                        <!-- Populated by JS -->
+                    </div>
+
+                    <!-- Navigation Legend -->
+                    <div class="grid grid-cols-3 gap-2 mt-6 pt-4 border-t border-slate-100 text-[10px] font-semibold text-slate-500">
+                        <div class="flex flex-col items-center p-2 bg-emerald-50 border border-emerald-100 rounded-lg text-emerald-800">
+                            <span class="font-bold text-sm" id="legend-completed">0</span>
+                            <span>Terjawab</span>
+                        </div>
+                        <div class="flex flex-col items-center p-2 bg-amber-50 border border-amber-100 rounded-lg text-amber-800">
+                            <span class="font-bold text-sm" id="legend-flagged">0</span>
+                            <span>Ragu-ragu</span>
+                        </div>
+                        <div class="flex flex-col items-center p-2 bg-slate-50 border border-slate-100 rounded-lg text-slate-700">
+                            <span class="font-bold text-sm" id="legend-unanswered">50</span>
+                            <span>Sisa Soal</span>
+                        </div>
+                    </div>
+
+                    <!-- Final Submission Button -->
+                    <button onclick="triggerSubmitConfirmation()" class="w-full mt-6 py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl shadow-lg shadow-red-100 transition-all flex items-center justify-center space-x-2 text-sm font-header">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>Selesai & Kumpulkan</span>
+                    </button>
+                </div>
+            </aside>
+        </section>
+
+        <!-- RESULTS & DETAILED REVIEW SCREEN -->
+        <section id="result-view" class="hidden flex-grow p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Score Summary Box -->
+                <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-6 sm:p-8 flex flex-col justify-between text-center lg:col-span-1">
+                    <div>
+                        <div class="mx-auto w-24 h-24 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center text-4xl mb-4 shadow-inner" id="result-badge">
+                            <i class="fa-solid fa-award"></i>
+                        </div>
+                        <h2 class="font-header font-bold text-xl text-slate-900">Hasil Evaluasi Anda</h2>
+                        <p class="text-xs text-slate-400 mt-1">Sistem Penilaian Elektronik EduTest</p>
+
+                        <div class="my-6">
+                            <span class="text-xs font-semibold text-slate-400 block uppercase tracking-wider">SKOR AKHIR</span>
+                            <span class="text-6xl font-header font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-blue-600" id="result-score">
+                                0.0
+                            </span>
+                        </div>
+
+                        <!-- Score-based Feedback -->
+                        <div class="p-4 rounded-xl text-sm font-medium mb-6" id="score-feedback-box">
+                            Sangat Baik! Anda menguasai hubungan komputer dan masyarakat dengan istimewa.
+                        </div>
+
+                        <!-- Detailed Student Info in Results -->
+                        <div class="text-left border-t border-slate-100 pt-5 space-y-2.5 text-xs text-slate-600">
+                            <div class="flex justify-between"><span class="font-medium text-slate-400">Nama Mahasiswa</span><span class="font-bold text-slate-800" id="res-nama">-</span></div>
+                            <div class="flex justify-between"><span class="font-medium text-slate-400">NIM</span><span class="font-mono font-bold text-slate-800" id="res-nim">-</span></div>
+                            <div class="flex justify-between"><span class="font-medium text-slate-400">Kelas</span><span class="font-bold text-slate-800" id="res-kelas">-</span></div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 pt-6 border-t border-slate-100">
+                        <button onclick="restartExamDemo()" class="w-full py-3 border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold rounded-xl text-sm transition-all flex items-center justify-center space-x-2">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>Ulangi Simulasi</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Score Breakdown & Accordion Question Review -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Quick Stats Cards -->
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="bg-emerald-50/50 p-4 rounded-xl border border-emerald-100 text-center">
+                            <i class="fa-regular fa-circle-check text-emerald-600 text-lg mb-1"></i>
+                            <span class="text-[10px] text-slate-500 font-semibold block uppercase tracking-wide">Benar</span>
+                            <span class="font-header font-bold text-lg text-emerald-700" id="stat-benar">0</span>
+                        </div>
+                        <div class="bg-red-50/50 p-4 rounded-xl border border-red-100 text-center">
+                            <i class="fa-regular fa-circle-xmark text-red-500 text-lg mb-1"></i>
+                            <span class="text-[10px] text-slate-500 font-semibold block uppercase tracking-wide">Salah</span>
+                            <span class="font-header font-bold text-lg text-red-600" id="stat-salah">0</span>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/60 text-center">
+                            <i class="fa-solid fa-hourglass-half text-slate-400 text-lg mb-1"></i>
+                            <span class="text-[10px] text-slate-500 font-semibold block uppercase tracking-wide">Waktu Jawab</span>
+                            <span class="font-header font-bold text-lg text-slate-700" id="stat-waktu">0m 0s</span>
+                        </div>
+                    </div>
+
+                    <!-- Question-by-Question Review List -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 sm:p-8">
+                        <h3 class="font-header font-bold text-lg text-slate-900 mb-2">Tinjauan Pertanyaan</h3>
+                        <p class="text-xs text-slate-400 mb-6">Pelajari materi komputer dan masyarakat lewat evaluasi jawaban berikut.</p>
+                        
+                        <div class="space-y-4 max-h-[500px] overflow-y-auto pr-2" id="review-container">
+                            <!-- Populated Dynamically with explanations -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- OVERLAYS & MODALS -->
+    <!-- Submit Confirmation Modal -->
+    <div id="submit-modal" class="hidden fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <!-- Background overlay -->
+            <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity" aria-hidden="true"></div>
+            <!-- Center elements -->
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            
+            <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-slate-100">
+                <div class="bg-white px-6 pt-6 pb-4 sm:p-8 sm:pb-4">
+                    <div class="sm:flex sm:items-start">
+                        <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-100 text-red-600 sm:mx-0 sm:h-10 sm:w-10">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
+                            <h3 class="text-lg leading-6 font-header font-bold text-slate-900" id="modal-title">Konfirmasi Selesai Ujian</h3>
+                            <div class="mt-2">
+                                <p class="text-sm text-slate-500">
+                                    Apakah Anda yakin ingin mengakhiri dan mengumpulkan jawaban ujian sekarang? Jawaban yang Anda kumpulkan akan langsung dihitung nilainya dan tidak dapat diubah kembali.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-slate-50 px-6 py-4 sm:px-8 sm:flex sm:flex-row-reverse space-y-2 sm:space-y-0 sm:space-x-3">
+                    <button type="button" onclick="confirmSubmit()" class="w-full inline-flex justify-center rounded-xl border border-transparent shadow-sm px-4 py-2.5 bg-red-600 text-base font-semibold text-white hover:bg-red-700 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm">
+                        Ya, Selesaikan
+                    </button>
+                    <button type="button" onclick="closeSubmitModal()" class="w-full inline-flex justify-center rounded-xl border border-slate-200 shadow-sm px-4 py-2.5 bg-white text-base font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none sm:w-auto sm:text-sm">
+                        Batal
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-100 py-6 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+            <p>&copy; 2026 EduTest. Aplikasi Ujian Mandiri Komputer dan Masyarakat.</p>
+            <div class="flex space-x-4">
+                <a href="#" class="hover:text-slate-600 transition-colors">Bantuan</a>
+                <a href="#" class="hover:text-slate-600 transition-colors">Privasi</a>
+                <a href="#" class="hover:text-slate-600 transition-colors">Syarat Penggunaan</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- SCRIPT INJECTIONS & CONTROLLERS -->
+    <script>
+        // Database 50 Pertanyaan "Komputer dan Masyarakat"
+        const questionDatabase = [
+            {
+                id: 1,
+                question: "Aspek utama yang menjadi kajian dalam bidang ilmu 'Komputer dan Masyarakat' adalah...",
+                options: [
+                    "Optimalisasi sirkuit keras (hardware) komputer",
+                    "Hubungan timbal balik dan saling pengaruh antara teknologi komputer dengan struktur sosial",
+                    "Algoritma struktur data tercanggih untuk AI",
+                    "Konfigurasi router nirkabel skala global"
+                ],
+                correct: 1,
+                explanation: "Kajian Komputer dan Masyarakat berfokus pada dampak timbal balik secara sosiologis, etis, dan kultural antara integrasi teknologi komputer dengan perilaku sosial di masyarakat."
+            },
+            {
+                id: 2,
+                question: "Salah satu poin penting dalam 'The Ten Commandments of Computer Ethics' dari Computer Ethics Institute menyatakan...",
+                options: [
+                    "Jangan menggunakan komputer untuk menyakiti orang lain",
+                    "Jangan membeli program berbayar jika ada bajakannya",
+                    "Gunakan komputer tanpa mempertimbangkan dampak sosialnya",
+                    "Boleh mengakses berkas komputer orang lain jika bersifat darurat tanpa izin"
+                ],
+                correct: 0,
+                explanation: "Perintah pertama etika komputer menyatakan 'Thou shalt not use a computer to harm other people' (Jangan menggunakan komputer untuk menyakiti orang lain)."
+            },
+            {
+                id: 3,
+                question: "Kesenjangan sosial-ekonomi di masyarakat yang diakibatkan oleh perbedaan akses terhadap teknologi informasi dan internet dikenal dengan istilah...",
+                options: [
+                    "Cyber Gap",
+                    "Digital Divide",
+                    "IT Inequality",
+                    "Information Gap"
+                ],
+                correct: 1,
+                explanation: "Kesenjangan Digital (Digital Divide) adalah jurang pemisah antara kelompok masyarakat yang memiliki akses memadai ke TIK dan internet dengan kelompok yang tidak memilikinya."
+            },
+            {
+                id: 4,
+                question: "Undang-Undang di Indonesia yang secara khusus mengatur tentang pemanfaatan teknologi informasi serta transaksi elektronik dari sisi hukum siber adalah...",
+                options: [
+                    "UU No. 11 Tahun 2008 (UU ITE)",
+                    "UU No. 28 Tahun 2014 (Hak Cipta)",
+                    "UU No. 14 Tahun 2008 (Keterbukaan Informasi Publik)",
+                    "UU No. 19 Tahun 2002 (Hak Paten)"
+                ],
+                correct: 0,
+                explanation: "Undang-Undang Informasi dan Transaksi Elektronik (UU ITE) pertama kali disahkan melalui UU No. 11 Tahun 2008 untuk memberikan kepastian hukum di ranah digital."
+            },
+            {
+                id: 5,
+                question: "Istilah untuk menggambarkan hak kekayaan intelektual atas karya seni, karya tulis, dan program komputer (source code) adalah...",
+                options: [
+                    "Paten",
+                    "Hak Cipta",
+                    "Merek Dagang",
+                    "Rahasia Dagang"
+                ],
+                correct: 1,
+                explanation: "Hak Cipta (Copyright) melindungi ekspresi ide seperti tulisan, musik, seni rupa, dan program komputer dari replikasi tanpa izin pemilik hak."
+            },
+            {
+                id: 6,
+                question: "Serangan cyber yang menipu korban dengan mengirimkan pesan palsu (misal via email) menyerupai instansi resmi guna mencuri informasi rahasia kredensial disebut...",
+                options: [
+                    "DDoS",
+                    "Spyware",
+                    "Phishing",
+                    "Ransomware"
+                ],
+                correct: 2,
+                explanation: "Phishing adalah upaya mendapatkan informasi sensitif, seperti username, password, dan detail kartu kredit, dengan menyamar sebagai entitas tepercaya dalam komunikasi elektronik."
+            },
+            {
+                id: 7,
+                question: "Manakah tindakan di bawah ini yang paling beretika saat mengutip kode program open-source dalam proyek pengembangan mandiri?",
+                options: [
+                    "Menghapus seluruh lisensi di awal dan menyatakannya sebagai hak milik pribadi",
+                    "Menyertakan atribusi sumber asli dan menyalin lisensi aslinya sesuai ketentuan lisensi tersebut",
+                    "Mengubah sedikit nama variabel agar seolah-olah orisinal buatan sendiri",
+                    "Menjual kode tersebut tanpa mengindahkan perjanjian lisensi GPL"
+                ],
+                correct: 1,
+                explanation: "Etika dalam menggunakan karya open source mengharuskan pengembang menghormati lisensinya (seperti MIT, GPL, Apache) dengan cara menyertakan kredit atau lisensi aslinya."
+            },
+            {
+                id: 8,
+                question: "Seiring maraknya kecerdasan buatan (AI) di masyarakat, isu moral utama tentang 'bias algoritma' terjadi ketika...",
+                options: [
+                    "AI berjalan terlalu cepat dibanding komputasi manual",
+                    "Keputusan keputusan AI mendiskriminasi ras, gender, atau kelompok tertentu akibat data pelatihan yang timpang",
+                    "AI menghabiskan daya listrik terlalu besar",
+                    "Bahasa pemrograman AI terlalu sulit dipahami pembuat kebijakan"
+                ],
+                correct: 1,
+                explanation: "Bias algoritma terjadi ketika sistem kecerdasan buatan memproduksi hasil prasangka/tidak adil secara sistematis karena data historis pengujian yang bias."
+            },
+            {
+                id: 9,
+                question: "Sebuah teknik manipulasi psikologis siber yang mengeksploitasi kelemahan sifat manusia (kepercayaan atau ketakutan) demi mendapatkan hak akses atau informasi rahasia dinamakan...",
+                options: [
+                    "Social Engineering",
+                    "SQL Injection",
+                    "Brute Force",
+                    "Man-in-the-Middle"
+                ],
+                correct: 0,
+                explanation: "Social Engineering (Rekayasa Sosial) memanfaatkan interaksi manusia guna memperdaya korban agar memberikan data pribadi atau akses instalasi berbahaya."
+            },
+            {
+                id: 10,
+                question: "Tindakan merundung, mengintimidasi, mempermalukan, atau menyerang karakter seseorang di media sosial dinamakan...",
+                options: [
+                    "Cyberstalking",
+                    "Cyberbullying",
+                    "Cyber squatting",
+                    "Cyberterrorism"
+                ],
+                correct: 1,
+                explanation: "Cyberbullying adalah perundungan dunia maya yang menggunakan teknologi digital untuk mengirim pesan teks negatif, rumor, atau gambar tidak pantas guna mempermalukan korban."
+            },
+            {
+                id: 11,
+                question: "Aspek kerahasiaan dalam konsep keamanan informasi (CIA Triad) berarti bahwa...",
+                options: [
+                    "Sistem komputer harus selalu menyala tanpa hambatan",
+                    "Informasi hanya dapat diakses oleh pihak yang memiliki wewenang sah",
+                    "Data tidak boleh mengalami perubahan yang tidak sah selama transmisi",
+                    "Keamanan kode program bebas dari bug internal"
+                ],
+                correct: 1,
+                explanation: "Kerahasiaan (Confidentiality) dalam CIA Triad menjamin bahwa data penting hanya dapat dilihat/diakses oleh entitas yang memiliki otorisasi."
+            },
+            {
+                id: 12,
+                question: "Apa keuntungan utama implementasi konsep E-Government bagi masyarakat dalam mengurus dokumen administratif publik?",
+                options: [
+                    "Sistem pelayanan menjadi lebih tertutup dan rahasia",
+                    "Transparansi birokrasi meningkat, menghemat waktu, dan mengurangi risiko pungli fisik",
+                    "Sistem pelayanan hanya bisa diakses oleh kalangan elite kota saja",
+                    "Memaksa masyarakat membeli gawai baru berbiaya mahal"
+                ],
+                correct: 1,
+                explanation: "E-Government mempermudah pelayanan publik dengan akses online terstruktur, memotong rantai birokrasi lambat, meminimalkan kontak fisik rentan suap, dan menghemat biaya."
+            },
+            {
+                id: 13,
+                question: "Kejahatan memanipulasi data kartu kredit pihak lain tanpa izin untuk transaksi belanja online dinamakan...",
+                options: [
+                    "Carding",
+                    "Defacing",
+                    "Sniffing",
+                    "Cracking"
+                ],
+                correct: 0,
+                explanation: "Carding adalah penyalahgunaan nomor kartu kredit orang lain demi melakukan pembelian ilegal di e-commerce."
+            },
+            {
+                id: 14,
+                question: "Mengapa masalah sampah elektronik (E-Waste) menjadi ancaman serius bagi lingkungan masyarakat modern?",
+                options: [
+                    "Karena e-waste sama sekali tidak mengandung bahan bernilai ekonomis",
+                    "Karena komponen sirkuit komputer mengandung logam berat beracun (merkuri, timbal, kadmium) yang dapat mencemari tanah dan air",
+                    "Karena e-waste menarik gelombang sinyal radio negatif",
+                    "Karena sampah elektronik berukuran jauh lebih besar daripada sampah organik"
+                ],
+                correct: 1,
+                explanation: "Logam berat di dalam limbah elektronik (seperti timbal, kadmium, dan merkuri) sangat berbahaya bagi ekosistem jika tidak didaur ulang secara khusus."
+            },
+            {
+                id: 15,
+                question: "Sebutan untuk etika, tata krama, dan perilaku yang sopan saat menggunakan media internet secara global adalah...",
+                options: [
+                    "Netiquette",
+                    "Web rules",
+                    "Cyber protocol",
+                    "Inter-attitude"
+                ],
+                correct: 0,
+                explanation: "Netiquette (Netiket) merupakan perpaduan kata 'Network' dan 'Etiquette', yang berarti etika berperilaku sopan saat berinteraksi di dunia digital."
+            },
+            {
+                id: 16,
+                question: "Sebuah program jahat yang menyandera file komputer pengguna dengan enkripsi kuat dan meminta tebusan uang untuk kunci deskripsinya dinamakan...",
+                options: [
+                    "Spyware",
+                    "Ransomware",
+                    "Worm",
+                    "Rootkit"
+                ],
+                correct: 1,
+                explanation: "Ransomware menginfeksi sistem, mengenkripsi dokumen penting korban, kemudian menuntut uang tebusan (biasanya berupa aset kripto) untuk dekripsi file."
+            },
+            {
+                id: 17,
+                question: "Dalam perspektif ergonomi kerja komputer, kebiasaan menatap layar terlalu lama tanpa jeda istirahat dapat berisiko memicu gangguan kesehatan berupa...",
+                options: [
+                    "Skoliosis Akut",
+                    "Computer Vision Syndrome (CVS)",
+                    "Osteoporosis Dini",
+                    "Sindrom Diabetes Gawai"
+                ],
+                correct: 1,
+                explanation: "Computer Vision Syndrome (CVS) meliputi gejala mata lelah, pandangan kabur, mata kering, serta nyeri leher akibat penggunaan komputer dalam jangka waktu lama tanpa jeda."
+            },
+            {
+                id: 18,
+                question: "Fenomena manipulasi media audio-visual menggunakan kecerdasan buatan tingkat lanjut sehingga menampilkan wajah/suara tokoh terkenal secara palsu dinamakan...",
+                options: [
+                    "Photoshopping",
+                    "Deepfake",
+                    "CGI rendering",
+                    "Autotuning"
+                ],
+                correct: 1,
+                explanation: "Deepfake adalah sintesis citra manusia berbasis kecerdasan buatan, biasanya memanfaatkan teknologi jaringan adversarial generatif (GAN) untuk menyebarkan disinformasi."
+            },
+            {
+                id: 19,
+                question: "Perlindungan privasi 'Right to be Forgotten' di era digital berarti bahwa seorang individu memiliki hak untuk...",
+                options: [
+                    "Menghapus seluruh identitas kewarganegaraan aslinya secara hukum",
+                    "Meminta penghapusan data pribadinya dari indeks mesin pencari atau basis data publik jika sudah tidak relevan",
+                    "Melupakan semua utang piutang transaksi elektronik",
+                    "Menggunakan internet secara penuh tanpa perlu mendaftarkan akun"
+                ],
+                correct: 1,
+                explanation: "Right to be Forgotten (Hak untuk Dilupakan) memberi individu hak meminta platform internet menghapus riwayat informasi pribadi masa lalu yang merugikan reputasi."
+            },
+            {
+                id: 20,
+                question: "Manakah contoh dari implementasi konsep 'Green Computing' di perkantoran modern?",
+                options: [
+                    "Mengecat seluruh dinding laboratorium komputer dengan warna hijau daun",
+                    "Mematikan komputer secara otomatis di luar jam kerja dan mendaur ulang komponen TIK bekas pakai",
+                    "Membeli komputer dengan spesifikasi gaming untuk mempermudah pekerjaan administrasi",
+                    "Membuat tanaman gantung hias di atas CPU komputer"
+                ],
+                correct: 1,
+                explanation: "Green Computing berfokus pada efisiensi energi, pengurangan limbah berbahaya, memperpanjang masa pakai teknologi, serta pengolahan limbah ramah lingkungan."
+            },
+            // Soal 21 - 50 ditambahkan untuk melengkapi 50 Soal
+            {
+                id: 21,
+                question: "Istilah bagi program yang tampaknya berguna atau tidak berbahaya namun menyembunyikan fungsi destruktif atau mencuri data di latar belakang adalah...",
+                options: ["Worm", "Trojan Horse", "Spyware", "Adware"],
+                correct: 1,
+                explanation: "Trojan Horse menyamar sebagai aplikasi legal tetapi sebenarnya memuat muatan berbahaya (malicious payload) untuk meretas sistem."
+            },
+            {
+                id: 22,
+                question: "Lisensi publik gratis yang memperbolehkan pembuat karya mengizinkan orang lain menyebarkan karyanya dengan syarat-syarat tertentu dinamakan...",
+                options: ["Creative Commons", "GPLv3", "Proprietary License", "Copyleft Plus"],
+                correct: 0,
+                explanation: "Creative Commons (CC) adalah sistem lisensi standar yang memberikan izin fleksibel bagi publik untuk menggunakan karya berhak cipta secara sah."
+            },
+            {
+                id: 23,
+                question: "Dampak negatif dari fenomena siber 'Echo Chamber' di media sosial bagi integrasi masyarakat adalah...",
+                options: [
+                    "Meningkatnya konektivitas antar-budaya global",
+                    "Terbentuknya polarisasi pendapat ekstrem akibat pengguna hanya terpapar informasi yang selaras dengan pandangannya",
+                    "Semakin murahnya tarif kuota internet",
+                    "Semakin amannya data pribadi dari serangan peretas"
+                ],
+                correct: 1,
+                explanation: "Echo Chamber mempersempit perspektif seseorang karena sistem algoritma media sosial hanya menyajikan informasi yang sepemikiran, memperparah polarisasi sosial."
+            },
+            {
+                id: 24,
+                question: "Dalam dunia keamanan siber, hacker yang menggunakan kemampuannya untuk mendeteksi celah keamanan demi tujuan baik dan membantu perbaikan sistem disebut...",
+                options: ["Black Hat", "White Hat", "Grey Hat", "Script Kiddie"],
+                correct: 1,
+                explanation: "White Hat (atau Ethical Hacker) membantu memperkuat keamanan sistem dengan mengidentifikasi kerentanan secara legal dengan izin pemilik."
+            },
+            {
+                id: 25,
+                question: "Dampak otomatisasi proses kerja oleh robot cerdas atau komputer di berbagai sektor industri berisiko memicu masalah sosial berupa...",
+                options: [
+                    "Turunnya standar kualifikasi tenaga kerja secara umum",
+                    "Tergesernya pekerjaan konvensional/repetitif yang memicu pengangguran struktural jika pekerja tidak di-reskill",
+                    "Sistem perpajakan negara menjadi runtuh",
+                    "Biaya produksi industri melambung tinggi"
+                ],
+                correct: 1,
+                explanation: "Otomatisasi meningkatkan produktivitas tetapi berisiko menggantikan peran manusia pada pekerjaan berulang, mengharuskan adaptasi keterampilan baru."
+            },
+            {
+                id: 26,
+                question: "Sebuah program berbahaya (malware) yang mampu menduplikasi dirinya sendiri secara independen melintasi jaringan internet tanpa interaksi manusia disebut...",
+                options: ["Virus", "Worm", "Trojan", "Rootkit"],
+                correct: 1,
+                explanation: "Berbeda dari virus komputer yang memerlukan inang file aktif, Worm mampu menyebar secara mandiri dengan mengeksploitasi kelemahan celah jaringan."
+            },
+            {
+                id: 27,
+                question: "Penerapan konsep Smart City berbasis teknologi IoT berisiko menciptakan ancaman baru bagi warga dalam aspek...",
+                options: [
+                    "Kelangkaan listrik perkotaan",
+                    "Penyalahgunaan data pelacakan lokasi dan privasi aktivitas sehari-hari tanpa kontrol memadai",
+                    "Penurunan drastis nilai properti tanah",
+                    "Lambatnya koordinasi penanganan bencana"
+                ],
+                correct: 1,
+                explanation: "Integrasi sensor Smart City yang memantau publik berisiko bocor atau disalahgunakan jika regulasi privasi data spasial dan biometrik tidak diatur ketat."
+            },
+            {
+                id: 28,
+                question: "Istilah untuk menggambarkan tindakan memata-matai atau merekam ketukan tombol keyboard korban secara rahasia guna mencuri kata sandi adalah...",
+                options: ["Keylogger", "Ransomware", "Trojan", "Adware"],
+                correct: 0,
+                explanation: "Keylogger dapat berupa software atau hardware yang mencatat setiap tombol yang ditekan, mengancam kerahasiaan kredensial sensitif."
+            },
+            {
+                id: 29,
+                question: "Apa tujuan utama dari diterbitkannya Undang-Undang Perlindungan Data Pribadi (UU PDP)?",
+                options: [
+                    "Membatasi kebebasan warga dalam mengakses platform digital",
+                    "Menjamin hak-hak warga negara atas privasi data pribadinya serta mengatur kewajiban pengendali data",
+                    "Memonopoli data masyarakat untuk kepentingan komersial pemerintah",
+                    "Menghapus keberadaan e-commerce swasta"
+                ],
+                correct: 1,
+                explanation: "UU PDP hadir untuk memberikan perlindungan hukum komprehensif atas pengumpulan, pengolahan, dan penyimpanan identitas pribadi oleh korporasi maupun lembaga negara."
+            },
+            {
+                id: 30,
+                question: "Informasi digital berupa file teks kecil yang disimpan situs web pada komputer pengguna untuk melacak riwayat penelusuran dinamakan...",
+                options: ["Cache", "History", "Cookies", "Bookmark"],
+                correct: 2,
+                explanation: "Cookies membantu situs web mengingat preferensi pengguna, namun juga dapat disalahgunakan oleh pihak ketiga untuk pelacakan iklan invasif."
+            },
+            {
+                id: 31,
+                question: "Salah satu pilar literasi digital adalah 'Digital Safety' yang didefinisikan sebagai...",
+                options: [
+                    "Kemampuan merakit komponen perangkat keras komputer",
+                    "Kemampuan melindungi data pribadi dan keamanan digital di internet",
+                    "Kemampuan mengoperasikan seluruh fitur Microsoft Office",
+                    "Kemampuan melakukan perbaikan sirkuit jaringan komputer"
+                ],
+                correct: 1,
+                explanation: "Digital Safety mencakup kesadaran, teknik, dan kebiasaan mengamankan data privat, akun digital, serta menghindari berbagai penipuan online."
+            },
+            {
+                id: 32,
+                question: "Konsep enkripsi 'End-to-End Encryption' (E2EE) pada aplikasi perpesanan menjamin...",
+                options: [
+                    "Kecepatan pengiriman pesan secepat kilat",
+                    "Pesan hanya didekripsi dan dibaca oleh pengirim dan penerima yang sah; penyedia layanan pun tidak dapat membacanya",
+                    "Pesan otomatis terhapus dalam waktu 24 jam setelah dibaca",
+                    "Aplikasi bebas dari penayangan iklan komersial"
+                ],
+                correct: 1,
+                explanation: "E2EE mengenkripsi pesan di perangkat pengirim dan hanya kunci privat pada perangkat penerima yang dapat memecahkan sandi tersebut."
+            },
+            {
+                id: 33,
+                question: "Pencurian atau klaim ilegal karya tulisan akademis orang lain untuk diakui sebagai hasil pemikiran sendiri di ranah publik digital dinamakan...",
+                options: ["Copyright Breach", "Plagiarisme", "Piracy", "Fair Use violation"],
+                correct: 1,
+                explanation: "Plagiarisme merupakan penjiplakan ide, bahasa, atau tulisan orang lain tanpa memberikan kredit sitasi yang memadai kepada pemilik aslinya."
+            },
+            {
+                id: 34,
+                question: "Sistem transaksi keuangan terdesentralisasi berbasis kriptografi tanpa otoritas perantara bank dikenal sebagai...",
+                options: ["E-Banking", "Blockchain / Cryptocurrency", "Digital Wallet", "QRIS Payment"],
+                correct: 1,
+                explanation: "Cryptocurrency yang memanfaatkan teknologi blockchain memungkinkan transfer nilai peer-to-peer langsung secara global tanpa intervensi lembaga perbankan sentral."
+            },
+            {
+                id: 35,
+                question: "Aspek integritas dalam keamanan data (CIA Triad) fokus pada jaminan bahwa...",
+                options: [
+                    "Data dapat diakses kapan saja dibutuhkan oleh pengguna",
+                    "Data terjamin keasliannya dan tidak dapat diubah oleh pihak tidak sah selama disimpan atau dikirim",
+                    "Data dienkripsi dengan standar militer",
+                    "Data tersimpan dalam server cadangan berlebih"
+                ],
+                correct: 1,
+                explanation: "Integritas (Integrity) memastikan informasi tetap akurat, konsisten, dan bebas dari modifikasi tidak sah oleh pihak luar."
+            },
+            {
+                id: 36,
+                question: "Ancaman yang ditimbulkan oleh sindrom kecanduan media sosial pada generasi muda dari sudut pandang interaksi sosial riil adalah...",
+                options: [
+                    "Meningkatnya rasa percaya diri dalam berbicara di depan umum secara fisik",
+                    "Bergesernya kualitas hubungan langsung akibat kecenderungan lebih asyik dengan dunia maya (phubbing)",
+                    "Meningkatnya efisiensi pengerjaan tugas akademik secara bersama",
+                    "Berkurangnya pengeluaran kuota data internet bulanan"
+                ],
+                correct: 1,
+                explanation: "Phubbing (phone snubbing) adalah fenomena mengabaikan lawan bicara di dunia nyata demi fokus menatap layar ponsel pintarnya."
+            },
+            {
+                id: 37,
+                question: "Aktivitas pembobolan situs web pemerintah kemudian mengganti tampilan beranda situs tersebut dengan gambar atau tulisan provokatif dinamakan...",
+                options: ["SQL Injection", "Defacing", "Phishing", "Spoofing"],
+                correct: 1,
+                explanation: "Defacing merupakan jenis serangan siber pada situs web yang merusak tampilan visual (halaman depan) dengan maksud menyuarakan protes politik atau sekadar unjuk gigi."
+            },
+            {
+                id: 38,
+                question: "Doktrin hukum 'Fair Use' (Penggunaan Wajar) dalam undang-undang hak cipta memungkinkan masyarakat menggunakan materi berhak cipta tanpa izin untuk tujuan...",
+                options: [
+                    "Menjual kembali film bajakan demi keuntungan ekonomi",
+                    "Kritik, ulasan ilmiah, laporan berita, pengajaran, dan penelitian akademis",
+                    "Mengembangkan software tandingan yang serupa persis secara komersial",
+                    "Menerbitkan ulang buku ilmiah utuh tanpa menyertakan nama pengarang"
+                ],
+                correct: 1,
+                explanation: "Fair Use memperbolehkan penggunaan terbatas karya yang dilindungi hak cipta tanpa meminta izin terlebih dahulu selama tidak merugikan pasar karya aslinya secara signifikan."
+            },
+            {
+                id: 39,
+                question: "Bahaya utama penyebaran berita bohong (Hoaks) yang diamplifikasi secara masif oleh bot siber di media sosial bagi masyarakat luas adalah...",
+                options: [
+                    "Membuat sistem server internet menjadi lumpuh",
+                    "Memicu kepanikan publik, perpecahan sosial, konflik horizontal, dan rusaknya kepercayaan pada lembaga tepercaya",
+                    "Menyebabkan komputer pengguna mengalami kerusakan fisik",
+                    "Meningkatkan konsumsi daya listrik komputer masyarakat"
+                ],
+                correct: 1,
+                explanation: "Hoaks siber memicu ketegangan sosial yang dahsyat karena persebarannya sangat cepat berkat algoritma provokatif dan akun-akun bot manipulatif."
+            },
+            {
+                id: 40,
+                question: "Konsep 'Telemedicine' yang mempertemukan dokter dan pasien secara virtual berdampak pada masyarakat dengan...",
+                options: [
+                    "Meniadakan kebutuhan obat-obatan fisik di apotek",
+                    "Mempermudah akses konsultasi kesehatan secara merata tanpa hambatan jarak geografis",
+                    "Meningkatkan biaya berobat rumah sakit berkali-kali lipat",
+                    "Memaksa dokter merawat pasien menggunakan peralatan bedah jarak jauh"
+                ],
+                correct: 1,
+                explanation: "Telemedicine merevolusi sektor kesehatan dengan memberikan kesempatan warga di daerah pelosok mengonsultasikan keluhannya dengan dokter spesialis di kota besar."
+            },
+            {
+                id: 41,
+                question: "Teknik manipulasi yang merujuk pada pendaftaran nama domain internet yang mirip dengan merek terkenal orang lain dengan maksud menjualnya demi keuntungan tinggi disebut...",
+                options: ["Phishing", "Cybersquatting", "Defacing", "Data Breaching"],
+                correct: 1,
+                explanation: "Cybersquatting adalah penyerobotan nama domain terkenal untuk diperdagangkan secara ilegal atau menjebak konsumen."
+            },
+            {
+                id: 42,
+                question: "Dilema etika hak cipta pada era digital terkait 'AI-Generated Art' (karya seni yang digenerasikan AI) berpusat pada perdebatan...",
+                options: [
+                    "Kualitas gambar AI yang terlalu rendah dibanding buatan pelukis asli",
+                    "Sistem AI melatih algoritmanya menggunakan jutaan karya seni seniman tanpa izin dan tanpa kompensasi komersial",
+                    "AI menggunakan RAM komputer terlalu besar untuk merender warna",
+                    "Seni buatan AI tidak ramah lingkungan"
+                ],
+                correct: 1,
+                explanation: "Model generatif AI dilatih pada set data massal yang mengikis hak ekonomi dan moral para seniman orisinal yang karyanya dikeruk tanpa persetujuan."
+            },
+            {
+                id: 43,
+                question: "Kejahatan komputer bermotif politik yang bertujuan menyabotase infrastruktur penting negara (seperti pembangkit listrik atau pangkalan militer) dikenal sebagai...",
+                options: ["Cyberterrorism / Cyberwarfare", "Defacing", "Ransomware campaign", "Social Engineering"],
+                correct: 0,
+                explanation: "Cyberterrorism/Cyberwarfare menggunakan aset siber untuk meluncurkan serangan lumpuh yang mengancam kedaulatan serta ketertiban umum suatu bangsa."
+            },
+            {
+                id: 44,
+                question: "Konsep pemanfaatan komputasi awan (Cloud Computing) dalam dunia pendidikan membantu sekolah dalam hal...",
+                options: [
+                    "Meniadakan kewajiban membayar biaya kuota internet siswa",
+                    "Menyimpan materi ajar dan pengerjaan tugas secara terpusat yang dapat diakses dari mana saja secara kolaboratif",
+                    "Mengganti seluruh guru fisik dengan asisten virtual",
+                    "Mengunci gawai siswa agar tidak bisa bermain gim di luar kelas"
+                ],
+                correct: 1,
+                explanation: "Layanan awan (seperti Google Workspace for Education) mempermudah koordinasi, pengerjaan tugas, dan efisiensi penyimpanan arsip tanpa server fisik lokal yang mahal."
+            },
+            {
+                id: 45,
+                question: "Salah satu ancaman kebocoran data (Data Breach) berskala besar bagi korporasi yang menyimpan jutaan kredensial pengguna adalah...",
+                options: [
+                    "Penyimpanan harddisk server menjadi cepat penuh",
+                    "Penyalahgunaan data pribadi untuk penipuan, pinjaman online ilegal, serta hilangnya reputasi bisnis perusahaan",
+                    "Matinya aliran listrik di pusat data secara mendadak",
+                    "Kebutuhan mengganti seluruh perangkat lunak berbayar ke open source"
+                ],
+                correct: 1,
+                explanation: "Kebocoran basis data korporat menjadi komoditas pasar gelap (dark web) yang memicu gelombang serangan phishing dan penipuan identitas massal terhadap konsumen."
+            },
+            {
+                id: 46,
+                question: "Penggunaan tanda tangan digital (Digital Signature) yang terverifikasi secara hukum di Indonesia didasari pada pembuktian...",
+                options: [
+                    "Sertifikat elektronik yang diterbitkan oleh Penyelenggara Sertifikasi Elektronik (PSrE) terakreditasi resmi",
+                    "Hasil scan tanda tangan basah di atas kertas polos",
+                    "Tangkapan layar berisi tanda tangan yang dibuat dengan stylus pen",
+                    "Pernyataan bermaterai fisik yang difoto menggunakan kamera ponsel"
+                ],
+                correct: 0,
+                explanation: "Tanda tangan digital tersertifikasi memanfaatkan kriptografi kunci publik di mana identitas penandatangan dijamin keabsahannya oleh PSrE resmi di bawah Kemenkominfo."
+            },
+            {
+                id: 47,
+                question: "Istilah untuk menggambarkan kondisi psikologis cemas berlebihan akibat dibombardir oleh aliran informasi yang tak terbendung setiap hari dari internet disebut...",
+                options: ["Technostress", "Information Overload", "Cyberphobia", "Digital Amnesia"],
+                correct: 1,
+                explanation: "Information Overload terjadi saat asupan data digital melebihi kapasitas pemrosesan kognitif otak manusia, memicu stres, kelelahan mental, dan hilangnya fokus."
+            },
+            {
+                id: 48,
+                question: "Upaya pembatasan akses internet secara sepihak oleh pemerintah di suatu daerah konflik sering kali memicu perdebatan karena...",
+                options: [
+                    "Merugikan operasional perusahaan penyedia kabel serat optik",
+                    "Menghambat arus sirkulasi barang ekspor fisik",
+                    "Mengancam hak asasi warga atas kebebasan informasi, berekspresi, dan melumpuhkan ekonomi digital harian masyarakat",
+                    "Menurunkan kualitas daya baterai perangkat gawai warga setempat"
+                ],
+                correct: 2,
+                explanation: "Pemadaman internet (internet shutdown) dinilai mencederai hak fundamental warga untuk memperoleh akses komunikasi, informasi penting medis, dan kelancaran transaksi ekonomi lokal."
+            },
+            {
+                id: 49,
+                question: "Mengapa teknologi autentikasi sidik jari atau pemindai wajah (Biometrik) di gawai pintar menghadirkan kekhawatiran privasi yang unik?",
+                options: [
+                    "Sensor biometrik sangat tidak akurat",
+                    "Data biometrik tidak dapat diubah; jika basis data biometrik bocor, identitas biologis korban terancam selamanya",
+                    "Pemakaian sensor biometrik menghabiskan kuota data seluler",
+                    "Warga wajib membayar pajak khusus penggunaan fitur biometrik"
+                ],
+                correct: 1,
+                explanation: "Kata sandi biasa dapat diganti jika diretas, namun sidik jari atau struktur iris mata Anda bersifat permanen seumur hidup. Kebocoran biometrik tidak dapat di-reset kembali."
+            },
+            {
+                id: 50,
+                question: "Konsep 'Gig Economy' yang didorong oleh platform digital (seperti aplikasi transportasi online atau pengiriman barang) menciptakan dilema sosial berupa...",
+                options: [
+                    "Terlalu sedikitnya jumlah masyarakat yang berminat melamar pekerjaan",
+                    "Status hubungan kerja kemitraan yang meniadakan jaminan perlindungan upah minimum, pesangon, dan asuransi kesehatan formal",
+                    "Runtuhnya sistem pembayaran perbankan karena beralih ke uang tunai",
+                    "Terhambatnya mobilitas barang-barang pokok ke wilayah pedalaman"
+                ],
+                correct: 1,
+                explanation: "Meskipun menawarkan fleksibilitas jam kerja, Gig Economy memindahkan semua risiko operasional kepada pekerja mitra tanpa kompensasi perlindungan kerja formal dari perusahaan aplikasi."
+            }
+        ];
+
+        // App States & Globals
+        let userProfile = { name: "", nim: "", kelas: "" };
+        let currentQuestionIdx = 0;
+        let userAnswers = Array(50).fill(null);
+        let flaggedQuestions = Array(50).fill(false);
+        let timerInterval = null;
+        let totalExamSeconds = 3600; // 60 Menit
+        let examStartTime = null;
+        let examEndTime = null;
+
+        // On DOM Loaded
+        window.onload = function() {
+            // App is initially set to show Login
+            showSection('login-view');
+        }
+
+        // Section Switcher Helper
+        function showSection(sectionId) {
+            document.getElementById('login-view').classList.add('hidden');
+            document.getElementById('instruction-view').classList.add('hidden');
+            document.getElementById('exam-view').classList.add('hidden');
+            document.getElementById('result-view').classList.add('hidden');
+            
+            document.getElementById(sectionId).classList.remove('hidden');
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Login Processing
+        function handleLogin(event) {
+            event.preventDefault();
+            const nama = document.getElementById('input-nama').value.trim();
+            const nim = document.getElementById('input-nim').value.trim();
+            const kelas = document.getElementById('input-kelas').value.trim();
+            const errorBox = document.getElementById('login-error');
+
+            if (!nama || !nim || !kelas) {
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            errorBox.classList.add('hidden');
+
+            // Store Profile
+            userProfile.name = nama;
+            userProfile.nim = nim;
+            userProfile.kelas = kelas;
+
+            // Populate Profile badges
+            document.getElementById('profile-name').innerText = nama;
+            document.getElementById('profile-nim-class').innerText = `NIM. ${nim} | Kelas ${kelas}`;
+            document.getElementById('profile-avatar').innerText = nama.charAt(0).toUpperCase();
+            document.getElementById('student-profile-badge').classList.remove('hidden');
+
+            // Switch to Instructions screen
+            showSection('instruction-view');
+        }
+
+        // Logout back to Login
+        function logoutToLogin() {
+            document.getElementById('student-profile-badge').classList.add('hidden');
+            document.getElementById('login-form').reset();
+            showSection('login-view');
+        }
+
+        // Start Ujian
+        function startExam() {
+            // Reset state
+            currentQuestionIdx = 0;
+            userAnswers = Array(50).fill(null);
+            flaggedQuestions = Array(50).fill(false);
+            totalExamSeconds = 3600; 
+            examStartTime = new Date();
+
+            // Populate layouts
+            renderNavGrid();
+            renderQuestion(0);
+            updateProgressBar();
+
+            // Start Timer countdown
+            startTimer();
+
+            // Switch to exam
+            showSection('exam-view');
+        }
+
+        // Timer Logic
+        function startTimer() {
+            clearInterval(timerInterval);
+            updateTimerDisplay();
+
+            timerInterval = setInterval(() => {
+                totalExamSeconds--;
+                updateTimerDisplay();
+
+                // Warning colors
+                const timerBox = document.getElementById('timer-box');
+                if (totalExamSeconds <= 300) { // < 5 mins
+                    timerBox.className = "flex items-center space-x-2 bg-red-100 text-red-700 px-4 py-2 rounded-xl border border-red-200 font-header font-bold text-base shadow-sm self-end sm:self-auto animate-pulse";
+                } else if (totalExamSeconds <= 900) { // < 15 mins
+                    timerBox.className = "flex items-center space-x-2 bg-amber-100 text-amber-700 px-4 py-2 rounded-xl border border-amber-200 font-header font-bold text-base shadow-sm self-end sm:self-auto";
+                }
+
+                if (totalExamSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    // Force submit!
+                    alert("Waktu ujian telah habis! Sistem akan mengumpulkan lembar jawaban Anda secara otomatis.");
+                    confirmSubmit(true);
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const h = Math.floor(totalExamSeconds / 3600);
+            const m = Math.floor((totalExamSeconds % 3600) / 60);
+            const s = totalExamSeconds % 60;
+
+            const format = (val) => String(val).padStart(2, '0');
+            document.getElementById('timer-text').innerText = `${format(h)}:${format(m)}:${format(s)}`;
+        }
+
+        // Render Question Card
+        function renderQuestion(index) {
+            currentQuestionIdx = index;
+            const q = questionDatabase[index];
+
+            // Update badge text
+            document.getElementById('question-index-badge').innerText = `Soal ${index + 1} dari 50`;
+
+            // Question Text
+            document.getElementById('exam-question-text').innerHTML = `
+                <span class="inline-block bg-slate-100 text-slate-700 rounded-md px-2 py-0.5 text-sm font-semibold mr-2 font-header">No. ${index + 1}</span>
+                ${q.question}
+            `;
+
+            // Options list
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            const alphabet = ['A', 'B', 'C', 'D'];
+            q.options.forEach((opt, idx) => {
+                const isSelected = userAnswers[index] === idx;
+                
+                const optionBtn = document.createElement('div');
+                optionBtn.className = `flex items-center p-4 border rounded-xl cursor-pointer transition-all duration-200 hover:border-indigo-300 hover:bg-indigo-50/20 group ${isSelected ? 'border-indigo-600 bg-indigo-50/50 shadow-sm' : 'border-slate-200 bg-white'}`;
+                optionBtn.onclick = () => selectOption(index, idx);
+
+                optionBtn.innerHTML = `
+                    <div class="h-8 w-8 rounded-lg border font-header font-bold flex items-center justify-center shrink-0 mr-4 transition-colors duration-200 ${isSelected ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-slate-50 border-slate-200 text-slate-500 group-hover:bg-indigo-100 group-hover:border-indigo-300 group-hover:text-indigo-600'}">
+                        ${alphabet[idx]}
+                    </div>
+                    <span class="text-sm font-medium ${isSelected ? 'text-indigo-900 font-semibold' : 'text-slate-700'}">${opt}</span>
+                `;
+                container.appendChild(optionBtn);
+            });
+
+            // Adjust buttons active/disabled state
+            document.getElementById('btn-prev').disabled = index === 0;
+            if (index === 0) {
+                document.getElementById('btn-prev').classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                document.getElementById('btn-prev').classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+
+            if (index === 49) {
+                document.getElementById('btn-next').innerHTML = `<span>Tinjau Akhir</span> <i class="fa-solid fa-list-check"></i>`;
+            } else {
+                document.getElementById('btn-next').innerHTML = `<span>Selanjutnya</span> <i class="fa-solid fa-chevron-right"></i>`;
+            }
+
+            // Flag state button
+            const isFlagged = flaggedQuestions[index];
+            const btnRagu = document.getElementById('btn-ragu');
+            if (isFlagged) {
+                btnRagu.className = "px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-semibold rounded-xl text-sm transition-all flex items-center space-x-2 border-transparent";
+                document.getElementById('ragu-text').innerText = "Ragu-Ragu (Aktif)";
+            } else {
+                btnRagu.className = "px-5 py-2.5 border border-amber-200 hover:bg-amber-50 text-amber-700 font-semibold rounded-xl text-sm transition-all flex items-center space-x-2";
+                document.getElementById('ragu-text').innerText = "Ragu-Ragu";
+            }
+
+            // Highlight active question in grid
+            highlightGridNode(index);
+        }
+
+        // Selection answer
+        function selectOption(qIdx, optIdx) {
+            userAnswers[qIdx] = optIdx;
+            
+            // Re-render question container to show immediate checked style
+            renderQuestion(qIdx);
+            
+            // Update grid indicators & statistics
+            renderNavGrid();
+            updateProgressBar();
+        }
+
+        // Toggle Flag Ragu-Ragu
+        function toggleRaguRagu() {
+            flaggedQuestions[currentQuestionIdx] = !flaggedQuestions[currentQuestionIdx];
+            renderQuestion(currentQuestionIdx);
+            renderNavGrid();
+        }
+
+        // Question jumping
+        function prevQuestion() {
+            if (currentQuestionIdx > 0) {
+                renderQuestion(currentQuestionIdx - 1);
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIdx < 49) {
+                renderQuestion(currentQuestionIdx + 1);
+            } else {
+                // Focus on Sidebar on mobile or open summary
+                alert("Anda berada di nomor soal terakhir. Sila cek kelengkapan seluruh nomor menggunakan panel Navigasi Soal di samping.");
+            }
+        }
+
+        // Update Progress bar top layout
+        function updateProgressBar() {
+            const answeredCount = userAnswers.filter(ans => ans !== null).length;
+            const percentage = (answeredCount / 50) * 100;
+            document.getElementById('exam-progress-bar').style.width = `${percentage}%`;
+            document.getElementById('completion-ratio').innerText = `${answeredCount}/50`;
+        }
+
+        // Render Navigasi Grid (1 - 50)
+        function renderNavGrid() {
+            const grid = document.getElementById('nav-question-grid');
+            grid.innerHTML = '';
+
+            let answered = 0;
+            let flagged = 0;
+            let unans = 0;
+
+            for (let i = 0; i < 50; i++) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => renderQuestion(i);
+                btn.innerText = i + 1;
+
+                // Base style classes
+                let classes = "h-10 w-full font-header font-bold text-xs rounded-xl flex items-center justify-center border transition-all duration-200 ";
+
+                // State determination
+                if (userAnswers[i] !== null && flaggedQuestions[i]) {
+                    // Answered but flagged ragu-ragu
+                    classes += "bg-amber-500 border-amber-500 text-white shadow-sm shadow-amber-100 hover:bg-amber-600";
+                    flagged++;
+                } else if (userAnswers[i] !== null) {
+                    // Terjawab dengan solid
+                    classes += "bg-emerald-600 border-emerald-600 text-white shadow-sm shadow-emerald-100 hover:bg-emerald-700";
+                    answered++;
+                } else if (flaggedQuestions[i]) {
+                    // Belum dijawab tapi ditandai ragu-ragu
+                    classes += "bg-amber-100 border-amber-300 text-amber-700 hover:bg-amber-200";
+                    flagged++;
+                } else {
+                    // Belum dijawab sama sekali
+                    classes += "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100 hover:border-slate-300";
+                    unans++;
+                }
+
+                btn.className = classes;
+                btn.id = `nav-node-${i}`;
+                grid.appendChild(btn);
+            }
+
+            // Update stats legend
+            document.getElementById('legend-completed').innerText = answered;
+            document.getElementById('legend-flagged').innerText = flagged;
+            document.getElementById('legend-unanswered').innerText = unans;
+        }
+
+        // Highlight active question border on grid
+        function highlightGridNode(activeIdx) {
+            // Remove previous active highlights from other nodes
+            for (let i = 0; i < 50; i++) {
+                const node = document.getElementById(`nav-node-${i}`);
+                if (node) {
+                    node.classList.remove('ring-4', 'ring-indigo-300', 'scale-105');
+                }
+            }
+            // Add ring to active
+            const activeNode = document.getElementById(`nav-node-${activeIdx}`);
+            if (activeNode) {
+                activeNode.classList.add('ring-4', 'ring-indigo-300', 'scale-105');
+            }
+        }
+
+        // Form Submission Actions
+        function triggerSubmitConfirmation() {
+            // Check for missing answers
+            const unansCount = userAnswers.filter(ans => ans === null).length;
+            const modalDesc = document.querySelector('#submit-modal p');
+
+            if (unansCount > 0) {
+                modalDesc.innerHTML = `<span class="text-red-600 font-bold block mb-2"><i class="fa-solid fa-triangle-exclamation"></i> PERINGATAN: Masih ada ${unansCount} soal yang belum Anda jawab!</span>` +
+                    `Apakah Anda yakin ingin tetap mengumpulkan ujian sekarang? Soal kosong akan dihitung bernilai **salah (0 poin)** secara langsung.`;
+            } else {
+                modalDesc.innerHTML = `Semua 50 pertanyaan telah dijawab dengan lengkap. Apakah Anda yakin ingin menyelesaikan ujian sekarang? Skor akhir akan langsung dihitung.`;
+            }
+
+            document.getElementById('submit-modal').classList.remove('hidden');
+        }
+
+        function closeSubmitModal() {
+            document.getElementById('submit-modal').classList.add('hidden');
+        }
+
+        function confirmSubmit(forced = false) {
+            closeSubmitModal();
+            clearInterval(timerInterval);
+            examEndTime = new Date();
+
+            calculateAndShowResults();
+        }
+
+        // Calculate Score & Show Results
+        function calculateAndShowResults() {
+            let correctCount = 0;
+            let wrongCount = 0;
+
+            questionDatabase.forEach((q, idx) => {
+                if (userAnswers[idx] === q.correct) {
+                    correctCount++;
+                } else {
+                    wrongCount++;
+                }
+            });
+
+            // Score formula (0-100)
+            const finalScore = (correctCount / 50) * 100;
+
+            // Fill results panel
+            document.getElementById('result-score').innerText = finalScore.toFixed(1);
+            document.getElementById('stat-benar').innerText = correctCount;
+            document.getElementById('stat-salah').innerText = wrongCount;
+
+            // Time spent calculations
+            const totalDurationSec = Math.floor((examEndTime - examStartTime) / 1000);
+            const minutesUsed = Math.floor(totalDurationSec / 60);
+            const secondsUsed = totalDurationSec % 60;
+            document.getElementById('stat-waktu').innerText = `${minutesUsed}m ${secondsUsed}s`;
+
+            // Score feedback badge
+            const feedbackBox = document.getElementById('score-feedback-box');
+            const badgeIcon = document.getElementById('result-badge');
+            
+            if (finalScore >= 85) {
+                feedbackBox.innerText = "Sangat Baik! Anda menguasai penuh dampak teknologi, hukum siber, serta dinamika komputer terhadap lingkungan masyarakat.";
+                feedbackBox.className = "p-4 rounded-xl text-sm font-medium mb-6 bg-emerald-50 text-emerald-800 border border-emerald-100";
+                badgeIcon.className = "mx-auto w-24 h-24 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center text-4xl mb-4 shadow-inner";
+                badgeIcon.innerHTML = `<i class="fa-solid fa-circle-check"></i>`;
+            } else if (finalScore >= 70) {
+                feedbackBox.innerText = "Baik & Lulus! Pemahaman Anda tentang etika, regulasi digital, dan interaksi sosial sudah mencukupi batas kelayakan standar.";
+                feedbackBox.className = "p-4 rounded-xl text-sm font-medium mb-6 bg-indigo-50 text-indigo-800 border border-indigo-100";
+                badgeIcon.className = "mx-auto w-24 h-24 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center text-4xl mb-4 shadow-inner";
+                badgeIcon.innerHTML = `<i class="fa-solid fa-award"></i>`;
+            } else {
+                feedbackBox.innerText = "Butuh Remedial! Pemahaman Anda terkait hukum digital (UU ITE), privasi, dan etika komputer masih di bawah ambang standar kelulusan.";
+                feedbackBox.className = "p-4 rounded-xl text-sm font-medium mb-6 bg-rose-50 text-rose-800 border border-rose-100";
+                badgeIcon.className = "mx-auto w-24 h-24 bg-rose-50 text-rose-600 rounded-full flex items-center justify-center text-4xl mb-4 shadow-inner";
+                badgeIcon.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i>`;
+            }
+
+            // Fill Student Profile in results
+            document.getElementById('res-nama').innerText = userProfile.name;
+            document.getElementById('res-nim').innerText = userProfile.nim;
+            document.getElementById('res-kelas').innerText = userProfile.kelas;
+
+            // Render detailed Review Accordion list
+            renderReviewAccordion();
+
+            // Display view
+            showSection('result-view');
+        }
+
+        // Render Review Accordion items
+        function renderReviewAccordion() {
+            const container = document.getElementById('review-container');
+            container.innerHTML = '';
+
+            const alphabet = ['A', 'B', 'C', 'D'];
+
+            questionDatabase.forEach((q, idx) => {
+                const uAns = userAnswers[idx];
+                const isCorrect = uAns === q.correct;
+
+                const card = document.createElement('div');
+                card.className = `p-5 border rounded-2xl transition-all duration-200 ${isCorrect ? 'border-emerald-100 bg-emerald-50/20' : 'border-rose-100 bg-rose-50/20'}`;
+
+                // Header info
+                let statusHeader = '';
+                if (isCorrect) {
+                    statusHeader = `<span class="inline-flex items-center space-x-1 text-xs font-semibold text-emerald-700 bg-emerald-100/60 px-2.5 py-1 rounded-full"><i class="fa-solid fa-check"></i> <span>Benar</span></span>`;
+                } else if (uAns === null) {
+                    statusHeader = `<span class="inline-flex items-center space-x-1 text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full"><i class="fa-solid fa-circle"></i> <span>Kosong / Tidak Dijawab</span></span>`;
+                } else {
+                    statusHeader = `<span class="inline-flex items-center space-x-1 text-xs font-semibold text-rose-700 bg-rose-100/60 px-2.5 py-1 rounded-full"><i class="fa-solid fa-xmark"></i> <span>Salah</span></span>`;
+                }
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 flex-wrap mb-3.5">
+                        <span class="font-header font-bold text-sm text-slate-900">Pertanyaan Ke-${idx + 1}</span>
+                        ${statusHeader}
+                    </div>
+
+                    <p class="text-sm text-slate-800 leading-relaxed font-semibold mb-4">${q.question}</p>
+                    
+                    <div class="space-y-2 mb-4">
+                        <div class="p-3 rounded-lg text-xs flex items-start space-x-2.5 ${isCorrect ? 'bg-emerald-50 border border-emerald-100 text-emerald-900' : 'bg-rose-50 border border-rose-100 text-rose-900'}">
+                            <span class="font-bold">Jawaban Anda:</span>
+                            <span>${uAns !== null ? `(${alphabet[uAns]}) ${q.options[uAns]}` : '<span class="italic text-slate-400">Tidak ada jawaban dipilih</span>'}</span>
+                        </div>
+                        
+                        ${!isCorrect ? `
+                        <div class="p-3 rounded-lg text-xs bg-emerald-50 border border-emerald-100 text-emerald-900 flex items-start space-x-2.5">
+                            <span class="font-bold">Kunci Jawaban:</span>
+                            <span>(${alphabet[q.correct]}) ${q.options[q.correct]}</span>
+                        </div>
+                        ` : ''}
+                    </div>
+
+                    <!-- Pembahasan Box -->
+                    <div class="bg-white/80 p-4 rounded-xl border border-slate-200/60 text-xs text-slate-600 leading-relaxed">
+                        <p class="font-bold text-slate-800 mb-1 flex items-center space-x-1">
+                            <i class="fa-solid fa-circle-info text-indigo-500"></i>
+                            <span>Penjelasan Akademik:</span>
+                        </p>
+                        <p>${q.explanation}</p>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        // Restart simulation for demo purposes
+        function restartExamDemo() {
+            if (confirm("Apakah Anda ingin me-restart seluruh sistem ujian kembali ke form login?")) {
+                logoutToLogin();
+            }
+        }
+    </script>
+</body>
+</html>
